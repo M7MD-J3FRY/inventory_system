@@ -1,0 +1,28 @@
+# نسخة احتياطية يومية مشفّرة لبيانات النظام. لم تُجرَّب على GitHub Actions بعد: شغّلها يدوياً مرة (Run workflow) وتحقق من الناتج.
+# يلزم: مستودع خاص (Private) فقط. أسرار المستودع: DATABASE_URL (Session pooler أو Direct) و BACKUP_PASSPHRASE.
+name: backup
+on:
+  schedule: [{ cron: '17 1 * * *' }]
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client 17
+        run: |
+          sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
+          wget -qO- https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo tee /etc/apt/trusted.gpg.d/pgdg.asc >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Backup (encrypted)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$BACKUP_PASSPHRASE" || { echo "BACKUP_PASSPHRASE غير مضبوط: لن نرفع نسخة غير مشفّرة"; exit 1; }
+          ./scripts/backup.sh backups
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inventory-backup
+          path: backups/*.gpg
+          retention-days: 30
