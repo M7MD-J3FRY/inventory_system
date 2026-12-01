@@ -1,11 +1,4 @@
-#!/usr/bin/env node
-'use strict';
-/*
- * يُشغَّل عند البناء على Netlify (npm run build):
- *  1) يتحقق من متغيرات البيئة ويرفض مفتاح service_role في الواجهة
- *  2) يولّد public/config.js (رابط Supabase + المفتاح العام anon فقط)
- *  3) ينسخ مكتبة supabase-js إلى public/vendor/ (تُخدَّم من نطاقك، بلا CDN خارجي)
- */
+
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const fail = (m) => { console.error('\n✗ ' + m + '\n'); process.exit(1); };
