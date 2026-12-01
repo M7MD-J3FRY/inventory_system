@@ -1,0 +1,19 @@
+{
+  "name": "inventory-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "نظام متابعة مخزون حسابات PlayStation: Netlify + Supabase",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "gen-key": "node scripts/gen-key.js",
+    "test:db": "bash supabase/tests/run_db_tests.sh",
+    "test:concurrency": "bash supabase/tests/20_concurrency.sh",
+    "test:api": "node tests/api_integration.js",
+    "test:e2e": "node tests/e2e.js",
+    "verify": "node scripts/verify-supabase.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.45.4"
+  }
+}
